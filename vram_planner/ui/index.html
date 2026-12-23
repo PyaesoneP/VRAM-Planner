@@ -21,8 +21,10 @@
 <body>
 <header class="top">
   <div class="brand">
-    <h1>vram<span class="accent">/</span>planner</h1>
-    <p class="tag">what will fit, how fast it really goes, and what to run
+    <!-- docs/logo.svg, in the colours the memory bar uses. -->
+    <svg viewBox="6 10 116 110" aria-hidden="true"><path fill="var(--muted)" d="M10 16h108v10H10z"/><path fill="var(--wt)" d="M16 84h28v32H16z"/><path fill="var(--kv)" d="M50 58h28v58H50z"/><path fill="var(--cmp)" d="M84 31h28v85H84z"/></svg>
+    <h1>VRAM Planner</h1>
+    <p class="tag">What fits, how fast, and how to run it
       <span class="muted" id="ver"></span></p>
   </div>
   <div class="hdr-actions">
@@ -211,7 +213,7 @@
         </div>
       </div>
 
-      <p class="sublabel" id="speclabel" hidden>SPECULATIVE DECODING</p>
+      <p class="sublabel" id="speclabel" hidden>Speculative decoding</p>
 
       <!-- The bug this file used to carry: #mtprow lived inside #mmprojfield, so
            `mtprow.hidden = !c.n_mtp_layers` was dead for every model without a
@@ -251,7 +253,7 @@
     <details class="tier2" id="expertBox">
       <summary><b>Expert</b><i id="expertNote">budgets, overrides, calibration</i></summary>
 
-      <p class="sublabel">VERIFY A CONFIG YOU RAN</p>
+      <p class="sublabel">Check a config you ran</p>
       <div class="field">
         <label for="ngl">GPU layers <span class="unit">blank = auto</span></label>
         <input type="number" id="ngl" step="1" min="0" placeholder="auto">
@@ -280,7 +282,7 @@
           prices the exact split you ran instead.</p>
       </div>
 
-      <p class="sublabel">BUDGETS</p>
+      <p class="sublabel">Budgets</p>
       <div class="field">
         <label for="vrambasis">VRAM budget basis</label>
         <select id="vrambasis">
@@ -317,7 +319,7 @@
           is what the speed sweep plans against, and the two disagreeing by any amount moves the
           recommended split.</details></p>
 
-      <p class="sublabel">SPEED MODEL</p>
+      <p class="sublabel">Speed model</p>
       <div class="row">
         <div class="field"><label for="bwv">VRAM bandwidth <span class="unit">GB/s</span></label>
           <input type="number" id="bwv" step="1" placeholder="auto"></div>
@@ -335,7 +337,7 @@
       <p class="hint">KV is re-read every token, so speed depends on how full the context
         actually is &mdash; not on the size you allocated. RAM efficiency is set by Calibrate.</p>
 
-      <p class="sublabel">COMPUTE BUFFER</p>
+      <p class="sublabel">Compute buffer</p>
       <div class="field">
         <label for="compute">Override <span class="unit">MiB, 0 = estimate</span></label>
         <input type="number" id="compute" value="0" step="16">

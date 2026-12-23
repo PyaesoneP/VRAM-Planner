@@ -130,10 +130,7 @@ async function showPastSweeps(){
   await Promise.all([loadHistory(), attachRunningJob()]);
   if(LAST) return;
   const n = (SWEEP.campaigns || []).length;
-  // A campaign started in another tab is worth showing even with nothing else
-  // recorded yet - that is exactly when the page would otherwise look idle
-  // while the GPU is busy.
-  if(!n && !(SWEEP.status && SWEEP.status.status === "running")) return;
+  IDLE_STEP = n ? "measure" : "fit";
   renderIdle();
 }
 
@@ -147,11 +144,24 @@ function renderIdle(){
   const step = stepNow();
   let panel;
   if(step === "fit"){
-    panel = h`<section class="card">
-      <h2>Does it fit</h2>
-      <p class="placeholder">Pick a model on the left and press <b>Analyze fit</b>.</p>
-      <p class="note">Steps 2 and 3 work without this: a recorded campaign can be read and a
-        launch script built from any of its rows with nothing analyzed and the GPU untouched.</p>
+    panel = h`<section class="primer">
+      <h2>Will it fit on your card?</h2>
+      <p>Pick a model and press <b>Analyze fit</b>. Every plan ends in a bar like this one.</p>
+      <figure>
+        <div class="stack" aria-hidden="true">
+          <i style="flex:62;background:var(--wt)"></i><i style="flex:14;background:var(--kv)"></i>
+          <i style="flex:8;background:var(--cmp)"></i><i style="flex:16;background:var(--rsv2)"></i>
+        </div>
+        <dl>
+          <div><dt><i style="background:var(--wt)"></i>Weights</dt><dd>The model itself</dd></div>
+          <div><dt><i style="background:var(--kv)"></i>KV cache</dt><dd>What it remembers of the chat. Grows with context</dd></div>
+          <div><dt><i style="background:var(--cmp)"></i>Compute</dt><dd>Working space for each step</dd></div>
+          <div><dt><i style="background:var(--rsv2)"></i>Free</dt><dd>Left for everything else</dd></div>
+        </dl>
+        <figcaption>Example proportions, not a measurement of your card.</figcaption>
+      </figure>
+    <p class="note">Measured speeds and launch scripts work without this: a recorded campaign can be read and a
+      launch script built from any of its rows with nothing analyzed and the GPU untouched.</p>
     </section>`;
   }else if(step === "measure"){
     panel = renderSweep() + renderHistory();
@@ -368,7 +378,7 @@ async function scanModels(){
     const r = await (await fetch("/api/models?dir=" + encodeURIComponent(dir))).json();
     MODELS = r.models || [];
     $("model").innerHTML =
-      h`<option value="">&mdash; ${MODELS.length} models found &mdash;</option>` +
+      h`<option value="">&mdash; ${MODELS.length} model${MODELS.length === 1 ? "" : "s"} found &mdash;</option>` +
       MODELS.map((m, i) => h`<option value="${i}">${m.from_card ? "○ " : ""}${m.name}  (${
         fmtG(m.size_mix || m.size_mib)})${
         m.from_card ? "  · stored card, not on disk"
@@ -782,6 +792,8 @@ function renderRecommendation(){
 
   const measured = !!(REC && REC.source === "measured");
   // The state colours the headline word the same way the old verdict card did.
+  // The API shouts the state ("FITS, BARELY"); at this size a sentence is enough.
+  const word = v.word ? v.word[0] + v.word.slice(1).toLowerCase().replace("vram", "VRAM") : "";
   const vcls = { fits:"ok", tight:"warn", spills:"bad", no_fit:"bad" }[v.state] || "warn";
 
   // Two pills in one flex child: .rec-head is space-between, so loose siblings
@@ -794,8 +806,8 @@ function renderRecommendation(){
   // the answer and takes the hero slot below. It went missing entirely for a
   // while here - the measured branch showed tok/s and VRAM and never said
   // whether the thing fits, which is step 1's entire question.
-  const statePill = measured && v.word
-    ? h`<span class="pill ${vcls}">${v.word}</span>` : "";
+  const statePill = measured && word
+    ? h`<span class="pill ${vcls}">${word}</span>` : "";
   const badge = '<span class="pills">' + statePill
     + (REC ? (REC.mode ? h`<span class="pill">for ${REC.mode}</span>` : "")
              + (measured ? '<span class="pill ok">● measured</span>'
@@ -811,7 +823,7 @@ function renderRecommendation(){
     ? h`<span class="rec-big">${(REC.tok_s || 0).toFixed(2)}</span><span class="rec-unit">tok/s</span>
         <span class="rec-sep"></span>
         <span class="rec-num">${fmt(REC.vram_mib)}</span><span class="rec-unit">VRAM, measured</span>`
-    : h`<span class="rec-big ${vcls}">${v.word || "—"}</span>
+    : h`<span class="rec-big ${vcls}">${word || "—"}</span>
         <span class="rec-sep"></span>
         <span class="rec-num">${fmt(v.vram_mib)}</span><span class="rec-unit">of ${
           fmt(v.vram_budget_mib)} VRAM, estimated</span>`;
@@ -909,7 +921,7 @@ function renderRecommendation(){
       exactly from the GGUF tensor table.
       <details class="why"><summary>how the compute buffer is arrived at</summary>
         ${raw(cal)}${raw(split)}</details></p>
-    ${raw(deltas ? h`<div class="deltas"><p class="sublabel">WHY THE TWO ANSWERS DIFFER</p>${
+    ${raw(deltas ? h`<div class="deltas"><p class="sublabel">Why the two answers differ</p>${
       raw(deltas)}</div>` : "")}
     ${raw(other)}
     ${raw(foot)}
@@ -984,7 +996,7 @@ function renderModes(r){
       at ${num(r.inputs.context)} ctx. <b>${otherKey === "ceiling" ? "Ceiling" : "Fit"}</b>
       would give <b class="mono">${raw(fig(r.plans[otherKey]))}</b> &mdash;
       <b class="mono">${raw(atCtx(pick[otherKey]))}</b>.
-      ${pick.reason ? raw(pick.reason) + " " : ""}
+      ${pick.reason ? raw(pick.reason + " ") : ""}
       Switch with the chips above <b>Analyze fit</b>.
       <details class="why"><summary>what the two trade</summary>
         They differ in what is left free. <b>Ceiling</b> pins every layer on the GPU with
@@ -1018,11 +1030,11 @@ function renderSettings(r){
       speculative decoding will accept or how fast prefill runs, so once
       <b>Measured results</b> above has a row, that row is the better answer.</p>
     <div style="margin-bottom:12px">
-      <p class="sublabel">LM STUDIO &middot; advanced load settings</p>
+      <p class="sublabel">LM Studio, advanced load settings</p>
       ${raw((p.lmstudio || []).map(x => h`<div class="setrow">${x}</div>`).join(""))}
     </div>
     <div class="cmdhead">
-      <p class="sublabel" style="margin:0">LLAMA.CPP</p>
+      <p class="sublabel" style="margin:0">llama.cpp</p>
       <button class="ghost" type="button" data-action="copy-cmd">copy</button>
     </div>
     <pre class="cmd" id="cmd">${p.llama_cmd || ""}</pre>
@@ -1245,7 +1257,7 @@ function render(r){
     // The gate, and then everything the planner DERIVED - which is reference
     // material, not a next action, so it opens closed.
     panel = renderModes(r) + renderWarnings(r) +
-      tier("PREDICTED", "calculated from the model's own metadata — step 2 supersedes it") +
+      tier("Predicted", "calculated from the model's own metadata — step 2 supersedes it") +
       h`<details class="adv derived"><summary>Settings the planner suggests, its speed
         estimate, and where the memory goes</summary>` +
       renderSettings(r) + renderSpeed(r) + renderSummary(r) +
@@ -1331,7 +1343,7 @@ async function loadSpeedHistory(r){
   }).join("");
 
   box.innerHTML = h`<div style="margin-top:16px">
-    <p class="sublabel">MEASURED IN LM STUDIO${
+    <p class="sublabel">Measured in LM Studio${
       ms[0].match < 3 ? " (approximate model match — check the config)" : ""}</p>
     <div class="tablewrap"><table><tbody>${raw(rows)}</tbody></table></div>
     <p class="note">Picking one sets <b>Context filled</b> to that run and solves for the real RAM
@@ -1349,7 +1361,7 @@ function srvLogPanel(hist){
   if(pre + dec <= 0) return "";
   const pct = Math.round(pre / (pre + dec) * 100);
   return h`<div style="margin-top:16px">
-    <p class="sublabel">SERVER MODE &middot; LAST ${n} RESPONSES</p>
+    <p class="sublabel">Server mode, last ${n} responses</p>
     <div class="tablewrap"><table><tbody>
       ${raw(brow("Prompt processing (prefill)", pre.toFixed(0) + " s total &middot; <b>" + pct + "%</b> of the time"))}
       ${raw(brow("Token generation (decode)", dec.toFixed(0) + " s total &middot; " + (100 - pct) + "%"))}
@@ -1626,6 +1638,9 @@ const STEPS = [
 ];
 
 let STEP = null;          // null = follow the default for the current state
+// Where an idle page opens: on the recorded campaigns, or, with none, on the
+// page that says what to do.
+let IDLE_STEP = "fit";
 
 function stepNow(){
   if(STEP) return STEP;
@@ -1633,7 +1648,8 @@ function stepNow(){
   // on it. Otherwise start at the gate: measuring a config that cannot load is
   // an hour spent proving it cannot load.
   if(SWEEP && SWEEP.status && SWEEP.status.status === "running") return "measure";
-  return LAST ? "fit" : "measure";
+  if(LAST) return "fit";
+  return IDLE_STEP;
 }
 
 function stepSummary(id, r){
@@ -1891,7 +1907,7 @@ function sweepForm(pf){
   const free = pf && pf.total_mib
     ? h`<span class="muted small">${fmt(pf.free_mib)} of ${fmt(pf.total_mib)} free</span>` : "";
   return h`<div class="sweepform">
-    <p class="sublabel">GRID &middot; ${raw(sweptNote())} ${raw(free)}</p>
+    <p class="sublabel">Grid: ${raw(sweptNote())} ${raw(free)}</p>
     <div class="chips" role="group" aria-label="Stages">
       ${raw(sweepStage("a", "A &middot; the wall", (LAST && LAST.is_moe)
         ? "How few experts can sit on the CPU before it spills (--n-cpu-moe)"
@@ -2164,7 +2180,7 @@ function sweepAskSection(){
       <div class="field"><label for="swreasonpre">Preserve thinking</label>
         ${raw(thinkingSelect("sw", "reasonpre", null, "template default"))}</div>
     </div>
-    <p class="sublabel" style="margin-top:14px">SAMPLERS</p>
+    <p class="sublabel" style="margin-top:14px">Samplers</p>
     <p class="hint">Blank means <b>greedy</b> (temp 0) &mdash; the right default for comparing
       configs, and the wrong one for believing an acceptance rate.
       <details class="why"><summary>why greedy flatters speculation</summary>
@@ -2537,7 +2553,7 @@ function sweepResults(){
   let out = "";
   if(live.length){
     out += h`<div style="margin-top:18px">
-      <p class="sublabel">THIS RUN &middot; in the order measured</p>
+      <p class="sublabel">This run, in the order measured</p>
       <div class="tablewrap"><table class="rowtable">${raw(ROW_HEAD)}
         <tbody>${raw(live.map((r, i) => sweepRow(r, i, false)).join(""))}</tbody></table></div>
     </div>`;
@@ -2549,7 +2565,7 @@ function sweepResults(){
   const best = ranked[0], shown = ranked.slice(0, 24);
   const fill = (best.config || {}).fill || 0;
   return out + h`<div style="margin-top:18px">
-    <p class="sublabel">ALL RECORDED &middot; fastest first &middot; pick the one to build a
+    <p class="sublabel">All recorded, fastest first: pick the one to build a
       script from ${ranked.length > 24 ? h`(showing 24 of ${ranked.length})` : ""}</p>
     <div class="tablewrap"><table class="rowtable">${raw(ROW_HEAD)}
       <tbody>${raw(shown.map((r, i) => sweepRow(r, i, true)).join(""))}</tbody></table></div>
@@ -2926,7 +2942,7 @@ function axisPanel(ax){
           so this is an upper bound, not a conversation.</span>` : "")}</td>
     </tr>`;
   }).join("");
-  return h`<p class="sublabel">WHAT EACH KNOB WAS WORTH</p>
+  return h`<p class="sublabel">What each setting was worth</p>
     <p class="note">Controlled comparisons only. Rows that differ in GPU, llama.cpp build,
       context, KV quant, fill depth or pass count are different experiments and never meet in
       one comparison &mdash; putting them together would manufacture an effect out of the
@@ -2948,7 +2964,7 @@ function depthPanel(depth){
       <td class="gain ${d.drop_pct > 20 ? "down" : ""}">&minus;${(d.drop_pct || 0).toFixed(0)}%</td>
       </tr>`;
   }).join("");
-  return h`<p class="sublabel" style="margin-top:16px">SPEED VS CONTEXT DEPTH</p>
+  return h`<p class="sublabel" style="margin-top:16px">Speed by context depth</p>
     <p class="note">The same config measured at more than one fill. Decode re-reads the KV
       cache every token, so this is the only thing here that <i>shows</i> the slope rather
       than asserting it &mdash; and it is why a headline taken at 2k says so little about the
@@ -2962,7 +2978,7 @@ function paretoPanel(pf){
     return h`<tr><td><b>${(r.tok_s || 0).toFixed(2)}</b></td><td>${fmt(r.proc_vram_mib)}</td>
       <td class="mono small">${num(c.ctx || 0)} ctx ngl ${c.ngl} ncmoe ${
         c.ncmoe || 0} ub ${c.ub} ${c.spec || "none"}</td></tr>`; }).join("");
-  return h`<p class="sublabel" style="margin-top:16px">SPEED VS VRAM</p>
+  return h`<p class="sublabel" style="margin-top:16px">Speed by VRAM</p>
     <p class="note">Nothing measured is both faster <i>and</i> smaller than these. &ldquo;The
       fastest&rdquo; and &ldquo;the fastest that still leaves the desktop a card to draw on&rdquo;
       are different questions, and a ranking by tok/s can only answer the first &mdash; a row 2%
@@ -2986,7 +3002,7 @@ function campaignRows(ranked){
   const g = (SWEEP.campaigns || []).find(x => campaignId(x) === SWEEP.openCampaign);
   if(stepNow() === "measure" && g && g.model === SWEEP.model) return "";
   const shown = ranked.slice(0, 24);
-  return h`<p class="sublabel" style="margin-top:16px">EVERY ROW &middot; fastest first &middot;
+  return h`<p class="sublabel" style="margin-top:16px">Every row, fastest first:
       pick one to build a script from${ranked.length > 24
         ? h` (showing 24 of ${ranked.length})` : ""}</p>
     <div class="tablewrap"><table class="rowtable">${raw(ROW_HEAD)}

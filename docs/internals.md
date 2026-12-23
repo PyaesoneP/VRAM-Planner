@@ -66,7 +66,7 @@ The six of them, and what each is a picture of:
 
 | file | shows | how it is framed |
 |---|---|---|
-| `ui-overview.png` | the whole page after an analyze, with *Tune* open | full page |
+| `ui-overview.png` | the page after an analyze, using a made-up example model | viewport |
 | `ui-recommendation.png` | the answer block alone | clip to `.card.rec` |
 | `ui-sweep.png` | the measurement form before a campaign starts | clip to `#sweepbody` |
 | `ui-script.png` | the launcher pane with a generated script | clip to `#sweepscript`, after `sweepGen(false)` |

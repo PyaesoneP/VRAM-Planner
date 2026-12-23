@@ -4,37 +4,51 @@
 
 # VRAM Planner
 
-![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)
-![Zero dependencies](https://img.shields.io/badge/dependencies-none-2dd4bf?style=flat-square)
-![GGUF parsed directly](https://img.shields.io/badge/GGUF-parsed%20directly-2dd4bf?style=flat-square)
-![License](https://img.shields.io/github/license/PyaesoneP/VRAM-Planner?style=flat-square)
-![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey?style=flat-square)
+**Will this model fit on your graphics card, and how should you run it?** Point VRAM Planner at a GGUF file and it tells you how many layers go on the GPU, how much context you can have, and the exact `llama-server` command to use.
 
-A self-contained Python package (standard library only). It parses any GGUF
-**directly** (reads the real byte size of every tensor — the same info as
-`npx @huggingface/gguf --show-tensor`, but with no npx/Node dependency), reads
-your live free VRAM + RAM, and tells you exactly how a model fits at any context
-length and KV-cache quant:
+![VRAM Planner showing a model that barely fits: 11,635 MiB of 12,227 MiB, with a bar splitting memory into weights, KV cache and compute buffer](docs/ui-overview.png)
 
-- **Dense models** → how many layers go on the GPU (`-ngl` / LM Studio "GPU Layers").
-- **MoE models** → how many layers' experts to keep on CPU (`--n-cpu-moe` / `-ot`),
-  keeping attention + router + shared experts on the GPU.
-- Max context that still fits fully on the GPU, a KV-cache-vs-context table, and a
-  full memory breakdown.
-- The one estimated term (the compute buffer) can be re-fitted to **your** machine
-  with a `--sweep`/`--fit` harness — see **Measuring it yourself**.
+<sub>Example model, not a real one.</sub>
 
-It serves its own web UI, so you never type these commands by hand. The UI opens on
-a single recommended config, says whether that came from **measurement** or from the
-planner's **estimate**, and — when the two disagree — names every reason why. See
-**"Largest that fits" is not "fastest"**.
+- **Reads the model itself.** Weights and KV cache are computed from the file's own tensor table, not guessed from its name.
+- **Knows your machine.** It checks free VRAM and RAM, and handles dense, mixture-of-experts and multimodal models.
+- **Separates estimates from measurements.** One term, the compute buffer, is estimated. You can measure real speed on your own card and the measured answer takes over.
+- **Needs only Python 3.9.** No packages, no Node.
+
+## Quick start
+
+```bash
+pip install git+https://github.com/PyaesoneP/VRAM-Planner
+vram-planner
+```
+
+Or, without installing, from a copy of this repo: `python -m vram_planner` (on Windows, `py -m vram_planner`).
+
+Your browser opens http://localhost:8121. Choose your models folder, pick a model, set the context length and KV quant, and press **Analyze fit**. The folder defaults to LM Studio's (`%USERPROFILE%\.lmstudio\models` on Windows).
+
+Live VRAM needs an NVIDIA driver (`nvidia-smi`). Without one, type your VRAM in and the rest still works. Calibration, model cards and measurements are kept in `%LOCALAPPDATA%\vram-planner\`, or `~/.local/share/vram-planner/` elsewhere.
+
+## Supported platforms
+
+| | status |
+|---|---|
+| **Windows + NVIDIA** | validated — all published measurements were taken here |
+| **Linux + NVIDIA** | should work (`nvidia-smi` + `/proc/meminfo` paths exist), untested |
+| macOS / Metal | **unvalidated** — the tool warns and keeps running |
+| AMD / ROCm, Intel | **unvalidated** — same warning |
+
+The split matters because only *part* of the tool is hardware-dependent. Weights, KV
+cache, recurrent state and the projector are read from your GGUF and are exact
+everywhere. The **compute-buffer estimate** was fitted against CUDA on Windows, and
+Metal/ROCm allocate their graphs differently — so on those the total is indicative
+until you calibrate it. The tool detects this and says so in the terminal and the UI
+rather than quietly reporting a confident wrong number.
+
+Per-process VRAM measurement (**Measure running model**, under *Expert*) additionally
+needs `nvidia-smi` or Windows GPU performance counters, and reading LM Studio's
+*resolved* config needs its Windows log path.
 
 ## Using the interface
-
-![The VRAM Planner interface: the control rail, the three steps, and the single answer block](docs/ui-overview.png)
-
-Four controls and a button get you an answer. Everything else is behind two
-disclosures, and the results column shows **one thing at a time**.
 
 **Pick a model and the controls it has appear.** Selecting a model reads its header
 (`/api/probe` — the same few kilobytes `analyze()` opens with, and it warms the same
@@ -43,10 +57,6 @@ sizing for a multimodal one, the MTP tick box for a model shipping those blocks,
 `--n-cpu-moe` for an MoE against `-ot` for a dense model. A line under the picker says
 what was found — `qwen35moe · MoE · 41 layers · 35.51 B · vision projector · 1 MTP
 block · 256k native ctx` — so a form that changes shape explains why.
-
-These used to be revealed by the *answer*: they were unhidden by the analyze response,
-so every setting that depended on the model was one you discovered after it had already
-been decided for you, and using it meant running the whole thing again.
 
 **One answer, once.** The config to run, whether it fits, the tok/s if it has been
 measured, and where the memory goes are a single block, badged `● measured` or
@@ -94,68 +104,12 @@ each column header. Step 1 has no such table and does not show it.
 The page is theme-aware: it follows your OS setting, and the ◐ button in the header
 overrides it in both directions.
 
-**On the look.** Colour means one thing here: it names a *memory term*. Weights, KV
-cache, compute buffer, recurrent state, projector and draft cache each own a hue, and
-the memory bar, its legend and the breakdown table are built from the same objects so
-they cannot drift apart. Everything structural — panels, rules, tabs, chips, the primary
-button, the selected state of anything — is ink, paper and hairline. The only other
-coloured things on the page are the fit verdict and the `measured` badge, which are
-also facts rather than furniture.
-
 **Checking a plan against reality.** A configuration loaded in LM Studio, with Task
 Manager showing what the engine actually allocates:
 
 ![The same config running in LM Studio](docs/demo-lmstudio.gif)
 
-## Supported platforms
-
-| | status |
-|---|---|
-| **Windows + NVIDIA** | validated — all measurements below were taken here |
-| **Linux + NVIDIA** | should work (`nvidia-smi` + `/proc/meminfo` paths exist), untested |
-| macOS / Metal | **unvalidated** — the tool warns and keeps running |
-| AMD / ROCm, Intel | **unvalidated** — same warning |
-
-The split matters because only *part* of the tool is hardware-dependent. Weights, KV
-cache, recurrent state and the projector are read from your GGUF and are exact
-everywhere. The **compute-buffer estimate** was fitted against CUDA on Windows, and
-Metal/ROCm allocate their graphs differently — so on those the total is indicative
-until you calibrate it. The tool detects this and says so in the terminal and the UI
-rather than quietly reporting a confident wrong number.
-
-Per-process VRAM measurement (**Measure running model**, under *Expert*) additionally
-needs `nvidia-smi` or Windows GPU performance counters, and reading LM Studio's
-*resolved* config needs its Windows log path.
-
-## Requirements
-- Python 3.9+ (standard library only, so there is nothing else to install).
-- NVIDIA driver on PATH for **live** VRAM (`nvidia-smi`, installed with your driver).
-  If it's missing, everything still works — just type your VRAM budget manually.
-
-## Run
-```powershell
-python -m vram_planner
-# or, if that isn't found:
-py -m vram_planner
-```
-Run it from the folder containing the `vram_planner/` package.
-
-To run it from anywhere, install it:
-```powershell
-pip install git+https://github.com/PyaesoneP/VRAM-Planner
-vram-planner        # or vram-planner-web for just the web UI
-```
-A browser opens at http://localhost:8121. Point the **Models folder** at your
-LM Studio models dir (defaults to `%USERPROFILE%\.lmstudio\models`), pick a model,
-set context + KV quant, and press **Analyze fit**.
-
-Calibration, model cards and measured rows live in `%LOCALAPPDATA%\vram-planner\`
-(`~/.local/share/vram-planner/` elsewhere), not next to the script.
-
 ## Documentation
-
-This file is the front door: what it is, how to run it, and how the interface works.
-Everything else is one level down, by the question it answers.
 
 | | |
 |---|---|

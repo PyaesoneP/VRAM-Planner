@@ -30,17 +30,15 @@
   --spec:#d99a34;      /* MTP draft cache  */
   --ok:#2fc79f; --warn:#e0a640; --bad:#ff6b6b;
 
-  /* Near-achromatic, very slightly warm. The previous ramp was blue-black
-     (#0b0f14 / #121a23), which reads as the same night-mode dashboard as
-     everything else and, worse, sat on the same axis as the --wt blue it was
-     supposed to be a ground for. */
-  --bg:#101010; --panel:#161616; --panel2:#131313; --sunk:#0b0b0b;
-  --line:#282828; --line2:#3d3d3d;
-  --ink:#e9e7e4; --muted:#9a958e; --dim:#6b6862;
-  --rsv:#343432; --rsv2:#262624;
+  /* Machined aluminium: a cool neutral ground with white (or graphite) plates
+     on it. Neutral enough that the memory colours stay the only chroma. */
+  --bg:#101214; --panel:#1a1d20; --panel2:#212529; --sunk:#0a0c0d;
+  --line:#2c3136; --line2:#4d545c;
+  --ink:#eef0f2; --muted:#a9b0b8; --dim:#8b939c;
+  --rsv:#3a4046; --rsv2:#2a2e33;
 
   --mono:ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,"DejaVu Sans Mono",monospace;
-  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --sans:"Inter Variable",Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 
   /* Type scale. --t-micro carries table chrome and labels only; prose starts at
      --t-small, because when micro carried .hint and .note - most of the words on
@@ -48,15 +46,13 @@
      and the whole page read as one grey block.
      The gap at the top is wider than it was: the single answer figure has to
      outweigh the paragraph beside it, and 26px did not. */
-  --t-micro:11px; --t-small:12.5px; --t-body:13.5px; --t-lead:15px;
-  --t-head:19px; --t-hero:24px; --t-mega:46px;
+  --t-micro:13px; --t-small:14px; --t-body:15px; --t-lead:17px;
+  --t-head:21px; --t-hero:28px; --t-mega:clamp(48px,6vw,72px);
   /* spacing rhythm - dense. A spec sheet is dense; the room is bought back by
      disclosure, not by whitespace. */
-  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:34px;
-  --rail:340px;
-  /* Containers are square. Only things you type into keep a hint of a corner,
-     so a field still reads as a field. */
-  --radius:0; --radius-sm:2px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:18px; --s5:26px; --s6:44px;
+  --rail:390px;
+  --radius:14px; --radius-sm:8px;
 }
 
 @media (prefers-color-scheme: light){
@@ -64,10 +60,10 @@
     --wt:#1a66c4; --kv:#0d8168; --cmp:#6f3fc9; --rec:#0d6e59;
     --proj:#4c3ac0; --spec:#9a640c;
     --ok:#0d8168; --warn:#95600a; --bad:#bf302b;
-    --bg:#faf9f7; --panel:#ffffff; --panel2:#f6f4f1; --sunk:#eeebe6;
-    --line:#e2ded7; --line2:#c3beb5;
-    --ink:#1a1917; --muted:#6a6763; --dim:#97928b;
-    --rsv:#d5d0c7; --rsv2:#e6e2da;
+    --bg:#e6e9ec; --panel:#ffffff; --panel2:#f3f5f6; --sunk:#edf0f2;
+  --line:#d5dadf; --line2:#a5adb6;
+  --ink:#13171b; --muted:#4d555e; --dim:#5f6872;
+  --rsv:#c3cad1; --rsv2:#d9dee3;
   }
 }
 /* The toggle wins over the OS in both directions, so these repeat the blocks
@@ -77,20 +73,20 @@
   --wt:#4a9eff; --kv:#2fc79f; --cmp:#a97bff; --rec:#1f9c81;
   --proj:#7b6bf5; --spec:#d99a34;
   --ok:#2fc79f; --warn:#e0a640; --bad:#ff6b6b;
-  --bg:#101010; --panel:#161616; --panel2:#131313; --sunk:#0b0b0b;
-  --line:#282828; --line2:#3d3d3d;
-  --ink:#e9e7e4; --muted:#9a958e; --dim:#6b6862;
-  --rsv:#343432; --rsv2:#262624;
+  --bg:#101214; --panel:#1a1d20; --panel2:#212529; --sunk:#0a0c0d;
+  --line:#2c3136; --line2:#4d545c;
+  --ink:#eef0f2; --muted:#a9b0b8; --dim:#8b939c;
+  --rsv:#3a4046; --rsv2:#2a2e33;
 }
 :root[data-theme="light"]{
   color-scheme: light;
   --wt:#1a66c4; --kv:#0d8168; --cmp:#6f3fc9; --rec:#0d6e59;
   --proj:#4c3ac0; --spec:#9a640c;
   --ok:#0d8168; --warn:#95600a; --bad:#bf302b;
-  --bg:#faf9f7; --panel:#ffffff; --panel2:#f6f4f1; --sunk:#eeebe6;
-  --line:#e2ded7; --line2:#c3beb5;
-  --ink:#1a1917; --muted:#6a6763; --dim:#97928b;
-  --rsv:#d5d0c7; --rsv2:#e6e2da;
+  --bg:#e6e9ec; --panel:#ffffff; --panel2:#f3f5f6; --sunk:#edf0f2;
+  --line:#d5dadf; --line2:#a5adb6;
+  --ink:#13171b; --muted:#4d555e; --dim:#5f6872;
+  --rsv:#c3cad1; --rsv2:#d9dee3;
 }
 
 *{box-sizing:border-box}
@@ -116,20 +112,18 @@ h1,h2,h3{margin:0}
    wordmark used to be tracked out at .14em, which is the single most reliable
    way to make a title look like a template. */
 header.top{
-  display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s3) var(--s5);
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s5);
   justify-content:space-between;padding:var(--s4) var(--s5) var(--s3);
-  border-bottom:1px solid var(--line);
+  background:var(--panel);border-bottom:1px solid var(--line);
 }
-.brand h1{
-  font-family:var(--mono);font-weight:600;font-size:var(--t-head);
-  letter-spacing:-.01em;
-}
-.brand .accent{color:var(--dim)}
-.brand .tag{color:var(--muted);font-size:var(--t-small);margin-top:2px}
-.sys{display:flex;gap:var(--s5);flex-wrap:wrap;align-items:center}
+.brand{display:grid;grid-template-columns:auto 1fr;gap:0 var(--s3);align-items:center}
+.brand svg{grid-row:1 / 3;width:44px;height:44px}
+.brand h1{font-weight:700;font-size:24px;line-height:1.15;letter-spacing:-.03em}
+.brand .tag{color:var(--muted);font-size:var(--t-small);margin:0}
+.sys{display:flex;gap:var(--s3) var(--s4);flex-wrap:wrap;align-items:center}
 .sys .g{min-width:190px}
 .sys .lbl{
-  font-family:var(--mono);font-size:var(--t-micro);color:var(--muted);
+  font-size:var(--t-micro);color:var(--muted);
   display:flex;justify-content:space-between;gap:10px;
 }
 .sys .lbl b{color:var(--ink);font-weight:600}
@@ -137,7 +131,7 @@ header.top{
    below: a thin ruled scale rather than a filled stack, so the two are never
    mistaken for two views of one number. */
 .meter{
-  height:3px;background:var(--line);margin-top:5px;overflow:hidden;
+  height:5px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden;
 }
 .meter > i{display:block;height:100%;background:var(--ink)}
 .hdr-actions{display:flex;gap:var(--s3);align-items:center}
@@ -160,7 +154,7 @@ header.top{
   position:sticky;top:0;height:100dvh;overflow-y:auto;overscroll-behavior:contain;
 }
 .main{
-  padding:var(--s5) var(--s5) 80px;min-width:0;
+  width:100%;max-width:1320px;padding:var(--s2) var(--s6) 90px;min-width:0;
   display:flex;flex-direction:column;
 }
 /* Anything that can be long and unbreakable - a Windows path, a llama.cpp
@@ -172,6 +166,9 @@ header.top{
 
 @media(max-width:900px){
   .shell{grid-template-columns:1fr}
+  .main{padding-inline:var(--s4)}
+  .hdr-actions{width:100%;align-items:flex-end}
+  .sys{flex:1}.sys .g{flex:1 1 100%}
   .rail{position:static;height:auto;overflow:visible;padding-bottom:var(--s5);
         border-right:0;border-bottom:1px solid var(--line)}
 }
@@ -180,24 +177,24 @@ header.top{
 button{
   font-family:var(--sans);font-size:var(--t-small);cursor:pointer;color:var(--ink);
   border:1px solid var(--line2);background:transparent;
-  border-radius:var(--radius-sm);padding:6px 11px;
+  border-radius:var(--radius-sm);padding:8px 14px;font-weight:500;
 }
 button:hover:not(:disabled){border-color:var(--ink)}
 button:disabled{opacity:.5;cursor:progress}
-button.ghost{border-color:var(--line);color:var(--muted);padding:5px 9px}
+button.ghost{border-color:var(--line);color:var(--muted);padding:8px 13px}
 button.ghost:hover:not(:disabled){color:var(--ink);border-color:var(--line2)}
 /* The one button that commits. It is the inverse of the page - ink block, paper
    text - rather than a coloured gradient, which is both louder and less
    specific: a gradient says "primary action", an inverted block says "this one". */
 .go{
   width:100%;background:var(--ink);border-color:var(--ink);color:var(--bg);
-  font-weight:600;padding:10px;font-size:var(--t-body);margin-top:var(--s3);
+  font-weight:600;padding:15px;font-size:var(--t-lead);margin-top:var(--s3);border-radius:11px;
 }
 .go:hover:not(:disabled){opacity:.85}
 
 .field{margin-bottom:var(--s4)}
 .field > label{
-  display:block;font-size:var(--t-small);color:var(--ink);margin-bottom:4px;font-weight:500;
+  display:block;font-size:var(--t-small);color:var(--ink);margin-bottom:6px;font-weight:600;
 }
 /* The unit belongs to the label but is not part of the name, so it recedes.
    "Context length tokens" read as three words of equal weight before this. */
@@ -205,10 +202,10 @@ button.ghost:hover:not(:disabled){color:var(--ink);border-color:var(--line2)}
 .hint{color:var(--muted);font-size:var(--t-small);margin-top:5px;line-height:1.55}
 
 input[type=text],input[type=number],select{
-  width:100%;background:var(--bg);border:1px solid var(--line2);color:var(--ink);
-  border-radius:var(--radius-sm);padding:7px 9px;font-family:var(--mono);font-size:12.5px;
+  width:100%;background:var(--panel2);border:1px solid var(--line2);color:var(--ink);
+  border-radius:var(--radius-sm);padding:10px 12px;min-height:42px;font-family:var(--mono);font-size:var(--t-small);
 }
-input:focus,select:focus{outline:none;border-color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .row{display:flex;gap:var(--s2);flex-wrap:wrap}
 .row > *{flex:1 1 120px;min-width:0}
 /* A row of self-contained questions - each a label, a control and a paragraph
@@ -221,7 +218,7 @@ input:focus,select:focus{outline:none;border-color:var(--ink)}
    same narrow column and made a one-digit field look like a paragraph. */
 .narrowinput > input{max-width:14em}
 .check{display:flex;align-items:center;gap:var(--s2);font-size:var(--t-body);color:var(--ink);cursor:pointer}
-.check input{width:15px;height:15px;accent-color:var(--ink);flex:0 0 auto}
+.check input{width:18px;height:18px;accent-color:var(--ink);flex:0 0 auto}
 
 /* ---------- the "why" disclosure ----------
    Every field on this page had a three-to-six line paragraph under it. The
@@ -237,18 +234,18 @@ details.why > summary::-webkit-details-marker{display:none}
 details.why > summary::after{content:" \25B8";border:0}
 details.why[open] > summary::after{content:" \25BE"}
 details.why[open]{
-  display:block;margin-top:var(--s2);padding:var(--s2) var(--s3);
-  border-left:2px solid var(--line2);background:var(--panel2);
+  display:block;margin-top:var(--s2);padding:var(--s3) var(--s4);
+  border-radius:var(--radius-sm);background:var(--panel2);
 }
 details.why[open] > summary{display:block;margin-bottom:5px;border:0;color:var(--dim)}
 
 /* ---------- chips ----------
-   Square, hairline, and selected by INVERSION rather than by a colour. There is
+   Hairline, and selected by INVERSION rather than by a colour. There is
    always exactly one context and exactly one plan mode, so the selected state
    has to be unmistakable without borrowing a data colour to say so. */
 .chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
 .chip{
-  font-family:var(--mono);font-size:var(--t-small);padding:4px 9px;
+  font-size:var(--t-small);padding:6px 11px;
   border:1px solid var(--line2);border-radius:var(--radius-sm);background:transparent;
   color:var(--muted);cursor:pointer;
 }
@@ -256,7 +253,7 @@ details.why[open] > summary{display:block;margin-bottom:5px;border:0;color:var(-
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 /* The mode chips are three answers to one question, not a list of presets, so
    they share the row rather than hugging their labels. */
-.modechips .chip{flex:1 1 0;text-align:center;padding:6px 8px}
+.modechips .chip{flex:1 1 0;text-align:center;padding:9px 8px}
 
 details.adv{margin-top:var(--s3);border-top:1px solid var(--line);padding-top:var(--s3)}
 details.adv > summary{
@@ -320,7 +317,7 @@ details.adv[open] > summary::before{transform:rotate(90deg)}
 @media (prefers-reduced-motion: reduce){.cardbox > summary::before{transition:none}}
 .cardbox > summary > i{font-style:normal;color:var(--dim)}
 #cardlist{margin-top:var(--s3);border-top:1px solid var(--line)}
-/* Two lines, not one. The rail is 340px and a card name is routinely 40
+/* Two lines, not one. The rail is narrow and a card name is routinely 40
    characters; as a single flex row the name was squeezed to a few characters of
    width and wrapped down the column, so nineteen cards came to nine thousand
    pixels. Name and its delete on the first line, the metadata under it. */
@@ -350,7 +347,7 @@ details.adv[open] > summary::before{transform:rotate(90deg)}
 }
 .cardconfirm .actions{margin-top:var(--s2)}
 .cardnote{
-  padding:var(--s2) var(--s3);border-left:2px solid var(--line2);
+  padding:var(--s2) var(--s3);border-radius:var(--radius-sm);
   background:var(--panel2);margin:var(--s3) 0 0;font-size:var(--t-small);color:var(--muted);
 }
 .cardempty{padding:var(--s3) 0;color:var(--dim);font-size:var(--t-small)}
@@ -365,17 +362,31 @@ details.adv[open] > summary::before{transform:rotate(90deg)}
 }
 .main > .card:first-of-type{margin-top:0}
 .card > h2, h2.rule{
-  font-family:var(--mono);font-size:var(--t-small);color:var(--muted);
-  font-weight:500;margin:0 0 var(--s3);
+  font-size:var(--t-head);color:var(--ink);letter-spacing:-.02em;line-height:1.25;
+  font-weight:650;margin:0 0 var(--s3);
 }
 /* The rail's own section head carries the rule with it. */
 h2.rule{border-top:1px solid var(--line);padding-top:var(--s3);margin-top:0}
 .rail > h2.rule:first-child{border-top:0;padding-top:0}
 
-.placeholder{
-  color:var(--dim);font-size:var(--t-small);padding:var(--s6) 0;
-  font-family:var(--mono);
-}
+.placeholder{color:var(--muted);font-size:var(--t-lead);padding:var(--s4) 0}
+
+/* ---------- before a model is chosen ----------
+   The bar every plan ends in, drawn large and named, so the colours are already
+   known when the first real one appears. Its proportions are an example and the
+   caption says so. */
+.primer{padding:var(--s6) 0 var(--s5);max-width:980px}
+.primer h2{font-size:clamp(34px,4.4vw,60px);line-height:1.02;letter-spacing:-.045em;font-weight:700;max-width:15ch}
+.primer > p:not(.note){color:var(--muted);font-size:var(--t-lead);max-width:56ch;margin:var(--s4) 0 0}
+.primer figure{margin:var(--s6) 0 0;padding:var(--s5);border-radius:var(--radius);background:var(--panel)}
+.primer .stack{display:flex;gap:3px;height:clamp(84px,12vw,150px);border-radius:var(--radius-sm);overflow:hidden}
+.primer .stack i{display:block}
+.primer dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4);margin:var(--s4) 0 0}
+.primer dt{font-weight:650}
+.primer dt i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.primer dd{margin:3px 0 0;color:var(--muted);font-size:var(--t-small)}
+.primer figcaption{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--line);color:var(--muted);font-size:var(--t-small)}
+@media(max-width:700px){.primer{padding-top:var(--s4)}.primer dl{grid-template-columns:1fr 1fr}}
 
 /* ---------- the answer ----------
    The one thing the page is for: what should I actually run, and does it fit.
@@ -389,13 +400,18 @@ h2.rule{border-top:1px solid var(--line);padding-top:var(--s3);margin-top:0}
    the active TAB rather than as the top of this block - in the measured case a
    coloured one, which looked like the tab was flagged. Provenance is carried by
    the "measured" pill in the header, which says it in words. */
-.card.rec{border-top:0;padding-top:var(--s4);margin-top:0}
+/* The one raised plate on the page: everything else lies flat on the ground. */
+.card.rec{
+  border-top:0;margin-top:var(--s5);padding:var(--s5);
+  background:var(--panel);border-radius:var(--radius);
+  box-shadow:0 1px 2px rgba(10,14,18,.08),0 14px 34px -18px rgba(10,14,18,.3);
+}
 .rec-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3)}
 .rec-head > h2{margin:0}
 .rec-head .pills{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .pill{
   font-family:var(--mono);font-size:var(--t-micro);
-  padding:2px 7px;border:1px solid var(--line2);color:var(--muted);
+  padding:3px 10px;border:1px solid var(--line2);border-radius:99px;color:var(--muted);
 }
 /* Provenance and fit state are data - whether this came off a stopwatch or out
    of the arithmetic, and whether the thing fits at all, are the two most
@@ -411,16 +427,16 @@ h2.rule{border-top:1px solid var(--line);padding-top:var(--s3);margin-top:0}
 }
 .rec-figs{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--s2);margin:0}
 .rec-big{
-  font-family:var(--mono);font-size:var(--t-mega);font-weight:600;color:var(--ink);
-  line-height:1;letter-spacing:-.03em;
+  font-size:var(--t-mega);font-weight:700;color:var(--ink);
+  line-height:1;letter-spacing:-.05em;
 }
 .rec-big.ok{color:var(--ok)}
 .rec-big.warn{color:var(--warn)}
 .rec-big.bad{color:var(--bad)}
-.rec-num{font-family:var(--mono);font-size:var(--t-head);color:var(--ink)}
+.rec-num{font-size:var(--t-hero);font-weight:650;letter-spacing:-.02em;color:var(--ink)}
 .rec-unit{font-size:var(--t-small);color:var(--muted)}
 .rec-sep{width:1px;align-self:stretch;background:var(--line);margin:0 var(--s4)}
-.rec-cond{font-family:var(--mono);font-size:var(--t-small);color:var(--muted);margin:var(--s3) 0 0}
+.rec-cond{font-size:var(--t-small);color:var(--muted);margin:var(--s3) 0 0}
 .rec-alt{border-top:1px solid var(--line);padding-top:var(--s3);margin-top:var(--s4)}
 /* The plan's own headline sentence. It is the subtitle to the figure above it,
    not a heading of its own. */
@@ -464,7 +480,7 @@ h2.rule{border-top:1px solid var(--line);padding-top:var(--s3);margin-top:0}
 
 .badge{
   display:inline-block;font-family:var(--mono);font-size:var(--t-micro);
-  padding:2px 7px;border:1px solid var(--line2);color:var(--muted);
+  padding:3px 10px;border:1px solid var(--line2);border-radius:99px;color:var(--muted);
 }
 .badge.moe,.badge.dense{color:var(--ink);border-color:var(--line2)}
 
@@ -474,41 +490,42 @@ h2.rule{border-top:1px solid var(--line);padding-top:var(--s3);margin-top:0}
    rows for the settings, a two-column grid for the deltas, and right-aligned
    tables for everything else. */
 .summary-grid{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));
   gap:0 var(--s5);
 }
 .kvi{
-  font-family:var(--mono);display:flex;align-items:baseline;
+  display:flex;align-items:baseline;
   justify-content:space-between;gap:var(--s3);
-  padding:5px 0;border-bottom:1px solid var(--line);
+  padding:9px 0;border-bottom:1px solid var(--line);
 }
 .kvi .k{color:var(--muted);font-size:var(--t-micro)}
-.kvi .v{color:var(--ink);font-size:var(--t-small);text-align:right}
+.kvi .v{color:var(--ink);font-weight:600;font-size:var(--t-small);text-align:right}
 
 .setrow{
-  font-family:var(--mono);font-size:12.5px;padding:5px 0;
+  font-family:var(--mono);font-size:var(--t-small);padding:5px 0;
   border-bottom:1px solid var(--line);color:var(--ink);
 }
 .setrow:last-child{border-bottom:none}
 .sublabel{
-  font-family:var(--mono);font-size:var(--t-micro);
-  color:var(--dim);margin:0 0 var(--s2);
+  font-size:var(--t-body);font-weight:650;
+  color:var(--ink);margin:0 0 var(--s2);
 }
+.rail .tier2 .sublabel{border-top:1px solid var(--line);padding-top:var(--s4);margin:var(--s5) 0 var(--s3)}
 pre.cmd{
-  background:var(--sunk);border:1px solid var(--line);padding:var(--s3);
-  font-family:var(--mono);font-size:12px;color:var(--ink);
+  background:var(--sunk);border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--s4);
+  font-family:var(--mono);font-size:13px;color:var(--ink);
   overflow-x:auto;white-space:pre-wrap;word-break:break-word;margin:0;
 }
 .cmdhead{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);margin-bottom:var(--s2)}
 
 .tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
-th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:var(--t-small)}
+th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line)}
 th{color:var(--dim);font-weight:500;font-size:var(--t-micro)}
-td:first-child,th:first-child{text-align:left}
+td:first-child,th:first-child{text-align:left;padding-left:0}
 tr.cur td{color:var(--ink);font-weight:600}
 
-.warns{color:var(--warn);font-size:12.5px}
+.warns{color:var(--warn);font-size:var(--t-small)}
 .warns > h2{color:var(--warn)}
 .warns div{padding:var(--s1) 0}
 .muted{color:var(--muted)}
@@ -525,27 +542,27 @@ tr.cur td{color:var(--ink);font-weight:600}
 .barwrap{margin-top:var(--s4)}
 .bar-top{
   display:flex;justify-content:space-between;gap:var(--s2);flex-wrap:wrap;
-  font-family:var(--mono);font-size:var(--t-micro);color:var(--muted);margin-bottom:5px;
+  font-size:var(--t-small);color:var(--muted);margin-bottom:7px;
 }
 .bar-top b{color:var(--ink)}
 .bar-top .over{color:var(--bad)}
 .bar{
-  position:relative;height:22px;background:var(--sunk);
-  border:1px solid var(--line);overflow:hidden;display:flex;
+  position:relative;height:46px;background:var(--sunk);
+  border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;display:flex;
 }
 .bar > span{height:100%;transition:width .5s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion: reduce){.bar > span{transition:none}}
 .bar .s-rsv{background:repeating-linear-gradient(45deg,var(--rsv),var(--rsv) 5px,var(--rsv2) 5px,var(--rsv2) 10px)}
 .cap{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.9}
 .cap::after{
-  content:attr(data-l);position:absolute;top:-14px;left:50%;transform:translateX(-50%);
-  font-family:var(--mono);font-size:9px;color:var(--muted);white-space:nowrap;
+  content:attr(data-l);position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+  font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;
 }
 .legend{
-  display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin-top:8px;
-  font-family:var(--mono);font-size:var(--t-micro);color:var(--muted);
+  display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin-top:12px;
+  font-size:var(--t-small);color:var(--muted);
 }
-.legend i{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
 .legend .n{color:var(--ink)}
 
 .spin{
@@ -565,13 +582,13 @@ tr.cur td{color:var(--ink);font-weight:600}
 .chip:has(> input:checked){background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .chip:has(> input:checked) > input{accent-color:var(--bg)}
 
-.prog{height:3px;background:var(--line);overflow:hidden;margin:var(--s3) 0}
+.prog{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:var(--s3) 0}
 .prog > i{display:block;height:100%;background:var(--ink);transition:width .4s ease}
 @media (prefers-reduced-motion: reduce){.prog > i{transition:none}}
 
 .logbox{
-  background:var(--sunk);border:1px solid var(--line);
-  padding:var(--s2) var(--s3);font-family:var(--mono);font-size:11.5px;
+  background:var(--sunk);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:var(--s3) var(--s4);font-family:var(--mono);font-size:13px;
   color:var(--muted);max-height:15em;overflow:auto;white-space:pre-wrap;
   word-break:break-word;margin:var(--s3) 0 0;
 }
@@ -603,7 +620,7 @@ tr.cur td{color:var(--ink);font-weight:600}
   margin:var(--s6) 0 var(--s3);padding-top:var(--s4);
   border-top:1px solid var(--line);
 }
-.tier > span{font-family:var(--mono);font-size:var(--t-micro);color:var(--ink)}
+.tier > span{font-size:var(--t-head);font-weight:650;letter-spacing:-.02em;color:var(--ink)}
 .tier > i{font-style:normal;font-size:var(--t-small);color:var(--dim)}
 
 /* A control that cannot do anything should not be asking. Rounds re-runs the
@@ -629,17 +646,17 @@ tr.cur td{color:var(--ink);font-weight:600}
    of the verdict. */
 .steps{
   display:grid;grid-template-columns:repeat(3,1fr);gap:0;
-  margin:var(--s5) 0 0;position:sticky;top:0;z-index:5;
+  margin:0;position:sticky;top:0;z-index:5;
   background:var(--bg);border-bottom:1px solid var(--line);
 }
-.step{
+.step{border-radius:0;
   display:flex;flex-direction:column;align-items:flex-start;gap:1px;
   padding:var(--s3) var(--s4);text-align:left;cursor:pointer;
   border:0;background:none;color:var(--muted);font:inherit;
 }
 .step:hover > span{text-decoration:underline;text-underline-offset:3px}
-.step > b{font-family:var(--mono);font-size:var(--t-micro);color:var(--dim);font-weight:500}
-.step > span{font-size:var(--t-body);color:var(--muted);font-weight:500}
+.step > b{font-size:var(--t-micro);color:var(--dim);font-weight:500}
+.step > span{font-size:var(--t-lead);color:var(--muted);font-weight:600;letter-spacing:-.01em}
 .step > i{
   font-style:normal;font-size:var(--t-small);color:var(--dim);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
@@ -648,7 +665,7 @@ tr.cur td{color:var(--ink);font-weight:600}
    drawn on top it reads as a stray line, because the rule the tabs share is
    underneath them. Inset shadow rather than a border so the tab does not change
    height when it becomes active. */
-.step.on{box-shadow:inset 0 -2px 0 var(--ink);background:var(--panel)}
+.step.on{box-shadow:inset 0 -3px 0 var(--ink)}
 .step.on > b{color:var(--ink)}
 .step.on > span{color:var(--ink);font-weight:600}
 /* A campaign running is worth seeing from any step, so the tab says so. */
@@ -689,7 +706,7 @@ button.ghost.danger:hover:not(:disabled){background:var(--bad);color:var(--bg);b
 .campconfirm > p:first-child{margin:0;font-size:var(--t-small)}
 .campconfirm .actions{margin-top:var(--s3)}
 .delnote{
-  padding:var(--s2) var(--s3);border-left:2px solid var(--line2);
+  padding:var(--s2) var(--s3);border-radius:var(--radius-sm);
   background:var(--panel2);margin-bottom:var(--s3);
 }
 .campnum{font-size:var(--t-small);color:var(--muted);white-space:nowrap}

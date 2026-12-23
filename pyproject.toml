@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vram-planner"
+description = "Plan how a GGUF model fits on your GPU and RAM, from the file's real tensor sizes."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+dynamic = ["version"]
+# Empty on purpose: the tool runs on the standard library alone.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["hypothesis", "matplotlib"]
+
+[project.scripts]
+vram-planner = "vram_planner.cli:main"
+vram-planner-web = "vram_planner.web:main"
+
+[project.urls]
+Repository = "https://github.com/PyaesoneP/VRAM-Planner"
+
+[tool.setuptools]
+packages = ["vram_planner"]
+
+[tool.setuptools.dynamic]
+version = { attr = "vram_planner.const.__version__" }
+
+[tool.setuptools.package-data]
+vram_planner = ["ui/*", "_corpus.txt"]

@@ -2766,7 +2766,8 @@ async function loadHistory(){
    model on the same build can hold several campaigns that asked different
    questions, and they must not open each other. */
 function campaignId(g){
-  return [g.model, g.gpu, g.file, g.prompt_id || "", g.template_id || ""]// A separator that survives an HTML attribute round trip. This id goes out
+  return [g.model, g.gpu, g.file, g.prompt_id || "", g.template_id || "",
+          g.machine_id || ""]// A separator that survives an HTML attribute round trip. This id goes out
   // as data-id and comes back through el.dataset.id, and a control
   // character does NOT make that trip: it is dropped, the returned id stops
   // matching the one campaignRow() computes, and every campaign silently
@@ -2790,7 +2791,8 @@ async function openCampaign(id){
             // always sent, even empty - "" narrows to the rows that have none,
             // where omitting the key would widen to all of them
             "&pid=" + encodeURIComponent(g.prompt_id || "") +
-            "&tid=" + encodeURIComponent(g.template_id || "");
+            "&tid=" + encodeURIComponent(g.template_id || "") +
+            "&mid=" + encodeURIComponent(g.machine_id || "");
   try{ SWEEP.insights = await (await fetch("/api/speed/insights?" + q)).json(); }
   catch(e){ SWEEP.insights = { ok: false, error: String(e) }; }
   drawSweep({ grid: false, results: false, history: true });
@@ -2814,7 +2816,8 @@ function campaignRow(g){
         &middot; ${raw(g.chat_template
                        ? "template " + h`${g.chat_template}`
                        : (g.template_id ? "template " + h`${g.template_id.slice(0, 8)}`
-                          : "<i>model&rsquo;s own template</i>"))}</span>
+                          : "<i>model&rsquo;s own template</i>"))}
+        &middot; ${g.machine}</span>
       <span class="campnum">${g.n_ok}/${g.n_rows} ok${raw(
         g.n_untrusted ? " &middot; " + g.n_untrusted + " flagged" : "")}${raw(
         g.n_ungated ? " &middot; " + g.n_ungated + " pre-copy-gate" : "")}</span>
@@ -2864,7 +2867,8 @@ async function doDelete(id){
     d = await (await fetch("/api/speed/delete", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ confirm: true, model: g.model, gpu: g.gpu, file: g.file,
-                             pid: g.prompt_id || "", tid: g.template_id || "" })
+                             pid: g.prompt_id || "", tid: g.template_id || "",
+                             mid: g.machine_id || "" })
     })).json();
   }catch(e){ d = { ok: false, error: String(e) }; }
   SWEEP.delBusy = null;

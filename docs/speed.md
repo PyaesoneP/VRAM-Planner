@@ -152,9 +152,10 @@ Three things changed:
 
 ![The answer block: the config to run, whether it fits, where the memory goes, and every reason the measurement and the estimate differ](ui-recommendation.png)
 
-That is a real reconciliation on a real store — the planner's own answer for this model
-is `ncmoe 32`, the fastest row it can stand behind is `ncmoe 31` with speculation on and
-the projector in system RAM, and every reason for the gap is named.
+That is a real reconciliation on a real store — asked for 32k of context, the planner's
+own answer for this model is `ngl 11`. The fastest row it can stand behind is `ngl 41`,
+`ncmoe 31` at 128k, with speculation on and the projector in system RAM, and every reason
+for the gap is named.
 
 If nothing has been measured, the card says `estimated` and shows the planner's
 config. That is the right answer before you have spent the two hours; it is just

@@ -457,9 +457,10 @@ class Handler(BaseHTTPRequestHandler):
         # insights query follows, and the reason the sentinel travels this far.
         pid = data["pid"] if "pid" in data else _ANY
         tid = data["tid"] if "tid" in data else _ANY
+        mid = data["mid"] if "mid" in data else _ANY
         return delete_campaign(model=data.get("model"), gpu=data.get("gpu"),
                                file=data.get("file"), prompt_id=pid,
-                               template_id=tid)
+                               template_id=tid, machine=mid)
 
     def _cards_forget(self, data):
         """Delete one stored model card by file name.
@@ -654,6 +655,9 @@ class Handler(BaseHTTPRequestHandler):
                 if key in q:
                     v = get(key)
                     rows = [r for r in rows if (r.get(field) or "") == v]
+            if "mid" in q:
+                from .machine import machine_id
+                rows = [r for r in rows if machine_id(r) == get("mid")]
             if not rows:
                 return self._send(200, {"ok": False, "error": "no rows match"})
             res = insights(rows)
@@ -902,3 +906,15 @@ def serve(host, port, open_browser):
     except KeyboardInterrupt:
         print("\n  stopped.")
         httpd.server_close()
+
+
+def main():
+    """Entry point for `vram-planner-web`: the server and its three options."""
+    import argparse
+    ap = argparse.ArgumentParser(prog="vram-planner-web",
+                                 description="Serve the VRAM Planner web UI.")
+    ap.add_argument("--port", type=int, default=8121)
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--no-browser", action="store_true")
+    a = ap.parse_args()
+    serve(a.host, a.port, not a.no_browser)

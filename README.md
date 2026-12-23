@@ -128,7 +128,7 @@ needs `nvidia-smi` or Windows GPU performance counters, and reading LM Studio's
 *resolved* config needs its Windows log path.
 
 ## Requirements
-- Python 3.8+ (standard library only — nothing to `pip install`).
+- Python 3.9+ (standard library only, so there is nothing else to install).
 - NVIDIA driver on PATH for **live** VRAM (`nvidia-smi`, installed with your driver).
   If it's missing, everything still works — just type your VRAM budget manually.
 
@@ -139,6 +139,12 @@ python -m vram_planner
 py -m vram_planner
 ```
 Run it from the folder containing the `vram_planner/` package.
+
+To run it from anywhere, install it:
+```powershell
+pip install git+https://github.com/PyaesoneP/VRAM-Planner
+vram-planner        # or vram-planner-web for just the web UI
+```
 A browser opens at http://localhost:8121. Point the **Models folder** at your
 LM Studio models dir (defaults to `%USERPROFILE%\.lmstudio\models`), pick a model,
 set context + KV quant, and press **Analyze fit**.

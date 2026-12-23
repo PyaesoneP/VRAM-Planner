@@ -25,6 +25,7 @@ format, same resume discipline, different tree.
 import datetime, hashlib, json, math, os, re, socket, statistics, time, urllib.error, urllib.request
 from .gpu import get_gpu_processes, gpu_list, gpu_shared_mib
 from .lmstudio import default_models_dir
+from .machine import describe, fingerprint, machine_id
 from .paths import _data_dir
 from .sweep import (build_argv, classify_drafter, discover_models,
                     find_drafter_for, finish_row, gpu_side, model_facts,
@@ -2103,7 +2104,8 @@ def _verify_step(backend, model_path, facts, name, base, path, pid, gpu,
                     n_predict=n_predict, repeat=repeat, log=log,
                     on_server=on_server, skip_count=skip_count)
     row.update({"arch": facts["arch"], "n_layers": facts["n_layers"],
-                "when": int(time.time()), "gpu": gpu})
+                "when": int(time.time()), "gpu": gpu,
+                "machine": fingerprint(backend.get("exe"))})
     with open(path, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(row) + "\n")
         fh.flush()
@@ -2751,7 +2753,8 @@ def speed_sweep(models=None, backend=None, dry_run=False, timeout=420.0,
                                 on_server=on_server, skip_count=skip_count,
                                 abort_floor=floor, should_abort=should_abort)
                 row.update({"arch": facts["arch"], "n_layers": facts["n_layers"],
-                            "when": int(time.time()), "gpu": gpu})
+                            "when": int(time.time()), "gpu": gpu,
+                            "machine": fingerprint(b.get("exe"))})
                 # A hard stop kills the server mid-request, so this row failed
                 # because it was ABANDONED, not because the config cannot run.
                 # Writing it would record a fabricated wall - and worse, a
@@ -3657,10 +3660,10 @@ def load_speed_rows(path=None):
 
 
 def campaign_match(row, model=None, gpu=None, file=None, prompt_id=_ANY,
-                   template_id=_ANY):
+                   template_id=_ANY, machine=_ANY):
     """Is this row part of the named campaign?
 
-    The same five keys sweep_index() groups on, so "delete what that line is
+    The same six keys sweep_index() groups on, so "delete what that line is
     showing me" removes exactly the rows behind that line and nothing else.
 
     prompt_id and template_id use the _ANY sentinel rather than None because ""
@@ -3679,6 +3682,8 @@ def campaign_match(row, model=None, gpu=None, file=None, prompt_id=_ANY,
         return False
     if template_id is not _ANY and (row.get("template_id") or "") != (template_id or ""):
         return False
+    if machine is not _ANY and machine_id(row) != (machine or ""):
+        return False
     return True
 
 
@@ -3687,7 +3692,7 @@ def deleted_dir():
 
 
 def delete_campaign(model=None, gpu=None, file=None, prompt_id=_ANY,
-                    template_id=_ANY, backup=True):
+                    template_id=_ANY, backup=True, machine=_ANY):
     """Remove one campaign's rows from the store. Returns a report dict.
 
     Three things this is careful about, because hours of GPU time are on the
@@ -3729,7 +3734,7 @@ def delete_campaign(model=None, gpu=None, file=None, prompt_id=_ANY,
         # is not in the line itself.
         row["_file"] = os.path.basename(file)
         (drop if campaign_match(row, model, gpu, file, prompt_id,
-                                template_id) else keep).append(line)
+                                template_id, machine) else keep).append(line)
 
     if not drop:
         return {"ok": False, "error": "no rows matched that campaign",
@@ -4026,7 +4031,8 @@ def _control(r, owned=()):
     between the machines. Rows only ever meet inside an identical key."""
     c = r.get("config") or {}
     ctl = [("model", r.get("model")), ("gpu", r.get("gpu")),
-           ("file", r.get("_file")), ("n_predict", r.get("n_predict")),
+           ("file", r.get("_file")), ("machine", machine_id(r)),
+           ("n_predict", r.get("n_predict")),
            ("repeat", r.get("repeat")), ("prompt_id", r.get("prompt_id")),
            # What the model was ASKED is held constant too. A thinking template
            # spends tokens reasoning before it answers, so a row measured under
@@ -4092,10 +4098,11 @@ def sweep_index(rows):
     groups = {}
     for r in rows:
         k = (r.get("model") or "?", r.get("gpu") or "", r.get("_file") or "",
-             r.get("prompt_id") or "", r.get("template_id") or "")
+             r.get("prompt_id") or "", r.get("template_id") or "",
+             machine_id(r))
         groups.setdefault(k, []).append(r)
     out = []
-    for (model, gpu, f, pid, tid), rs in groups.items():
+    for (model, gpu, f, pid, tid, mid), rs in groups.items():
         ok = [r for r in rs if trustworthy(r)]
         when = [r.get("when") for r in rs if r.get("when")]
         fills = sorted({(r.get("config") or {}).get("fill") or 0 for r in rs})
@@ -4118,6 +4125,10 @@ def sweep_index(rows):
             # first, because the group is keyed on it.
             "prompt_id": pid or None,
             "template_id": tid or None,
+            # "" for rows recorded before machines were: their own campaign,
+            # never averaged into one whose machine is known.
+            "machine_id": mid,
+            "machine": describe(rs[0]),
             "chat_template": next((r.get("chat_template") for r in rs
                                    if r.get("chat_template")), None),
             "template_kwargs": next((r.get("template_kwargs") for r in rs
@@ -4285,6 +4296,14 @@ def report_insights(path=None, log=print):
         log("  %d campaign(s) were recorded before the copy-back gate: their rows carry")
         log("  no copyback_ratio, so a model copying its context back could not be")
         log("  detected in them. Deep-fill numbers there are not usable for tuning.")
+
+    index = sweep_index(rows)
+    if len({g["machine_id"] for g in index}) > 1:
+        log("  Measured on more than one machine or llama.cpp binary; these are never")
+        log("  compared with each other:")
+        for m in sorted({g["machine"] for g in index}):
+            log("    %s: %d row(s)" % (m, sum(g["n_rows"] for g in index
+                                              if g["machine"] == m)))
 
     ax = axis_effects(rows)
     log("")

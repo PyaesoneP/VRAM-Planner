@@ -110,7 +110,8 @@ def _forget_sweeps(names, assume_yes=False):
     for g in wanted:
         r = delete_campaign(model=g["model"], gpu=g["gpu"], file=g["file"],
                             prompt_id=g["prompt_id"] or "",
-                            template_id=g["template_id"] or "")
+                            template_id=g["template_id"] or "",
+                            machine=g["machine_id"])
         if r.get("ok"):
             print("forgot %d row(s) from %s -> %s"
                   % (r["removed"], r["file"], r.get("backup") or "(no backup)"))

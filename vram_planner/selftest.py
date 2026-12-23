@@ -4502,6 +4502,28 @@ def _run_suite(require_refs, tmp, skipped_real):
             with open(os.path.join(store, fn), "a", encoding="utf-8", newline="\n") as f:
                 f.write("{not json at all}\n")
 
+            # Rows from two llama.cpp binaries, and rows that predate the
+            # machine block, are three campaigns: none is averaged into another,
+            # and forgetting one leaves the other two.
+            from vram_planner.machine import fingerprint, machine_id, machine_key
+            m1 = dict(fingerprint(None), binary_sha256="aa")
+            mr = [dict(_row("m.gguf", "p", "t", 1.0), _file=fn),
+                  dict(_row("m.gguf", "p", "t", 2.0), _file=fn, machine=m1),
+                  dict(_row("m.gguf", "p", "t", 3.0), _file=fn,
+                       machine=dict(m1, binary_sha256="bb")),
+                  dict(_row("m.gguf", "p", "t", 4.0), _file=fn,
+                       machine=dict(m1, planner_version="0.0.0"))]
+            mg = sweep_index(mr)
+            mach_ok = (sorted(g["n_rows"] for g in mg) == [1, 1, 2]
+                       and machine_key(mr[0]) is None and machine_id(mr[0]) == ""
+                       and len({_b._control(r, ("ngl",)) for r in mr}) == 3
+                       and [campaign_match(r, machine="") for r in mr]
+                       == [True, False, False, False]
+                       and all(campaign_match(r) for r in mr))
+            print("  MACHINE  rows from different binaries never meet            %s"
+                  % ("OK" if mach_ok else "FAIL"))
+            ok = ok and mach_ok
+
             before = sweep_index(_b.load_speed_rows())
             res = delete_campaign(model="a.gguf", gpu="GPU A", file=fn,
                                   prompt_id="p1", template_id="t1")
